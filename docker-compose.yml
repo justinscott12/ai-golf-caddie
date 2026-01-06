@@ -1,0 +1,51 @@
+version: '3.8'
+
+services:
+  postgres:
+    image: pgvector/pgvector:pg16
+    container_name: golfcaddie_postgres
+    environment:
+      POSTGRES_USER: golfcaddie_user
+      POSTGRES_PASSWORD: golfcaddie_pass
+      POSTGRES_DB: golfcaddie_db
+    ports:
+      - "5433:5432"
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U golfcaddie_user -d golfcaddie_db"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+    networks:
+      - golfcaddie_network
+
+  backend:
+    build:
+      context: .
+      dockerfile: ./backend/Dockerfile
+    container_name: golfcaddie_backend
+    ports:
+      - "8000:8000"
+    environment:
+      - DATABASE_URL=postgresql://golfcaddie_user:golfcaddie_pass@postgres:5432/golfcaddie_db
+      - CHECKPOINT_DB_URL=postgresql://golfcaddie_user:golfcaddie_pass@postgres:5432/golfcaddie_db
+      - CORS_ORIGINS=http://localhost:3000
+    env_file:
+      - ./backend/.env
+    volumes:
+      - /home/justin/Documents/workspace:/workspace:rw
+    depends_on:
+      postgres:
+        condition: service_healthy
+    networks:
+      - golfcaddie_network
+    restart: unless-stopped
+
+volumes:
+  postgres_data:
+
+networks:
+  golfcaddie_network:
+    driver: bridge
+
