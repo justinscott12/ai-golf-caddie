@@ -138,21 +138,11 @@ export default function Strategy() {
   }
 
   const handleSaveRound = async () => {
-    // #region agent log
-    fetch('http://127.0.0.1:7242/ingest/6fb006c7-0a3a-48f9-83b5-0c0f6c305f1d',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({location:'app/strategy/page.tsx:140',message:'handleSaveRound called',data:{courseName,courseNameLength:courseName.trim().length,holesCount:currentRoundHoles.length,hasRoundFeedback:!!roundFeedbackText.trim()},timestamp:Date.now(),sessionId:'debug-session',runId:'run1',hypothesisId:'A'})}).catch(()=>{});
-    // #endregion
     
     if (!courseName.trim()) {
-      // #region agent log
-      fetch('http://127.0.0.1:7242/ingest/6fb006c7-0a3a-48f9-83b5-0c0f6c305f1d',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({location:'app/strategy/page.tsx:143',message:'Course name validation failed',data:{courseName},timestamp:Date.now(),sessionId:'debug-session',runId:'run1',hypothesisId:'D'})}).catch(()=>{});
-      // #endregion
       toast.error('Please enter a course name')
       return
     }
-
-    // #region agent log
-    fetch('http://127.0.0.1:7242/ingest/6fb006c7-0a3a-48f9-83b5-0c0f6c305f1d',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({location:'app/strategy/page.tsx:147',message:'Starting API call',data:{payload:{course_name:courseName,holesCount:currentRoundHoles.length,round_feedback_text:roundFeedbackText.trim()||undefined}},timestamp:Date.now(),sessionId:'debug-session',runId:'run1',hypothesisId:'A'})}).catch(()=>{});
-    // #endregion
 
     try {
       const response = await api.rounds.create({
@@ -160,22 +150,10 @@ export default function Strategy() {
         holes: currentRoundHoles,
         round_feedback_text: roundFeedbackText.trim() || undefined,
       })
-      // #region agent log
-      fetch('http://127.0.0.1:7242/ingest/6fb006c7-0a3a-48f9-83b5-0c0f6c305f1d',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({location:'app/strategy/page.tsx:152',message:'API call succeeded',data:{responseId:response?.id,response},timestamp:Date.now(),sessionId:'debug-session',runId:'run1',hypothesisId:'A'})}).catch(()=>{});
-      // #endregion
       toast.success('Round saved successfully!')
-      // #region agent log
-      fetch('http://127.0.0.1:7242/ingest/6fb006c7-0a3a-48f9-83b5-0c0f6c305f1d',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({location:'app/strategy/page.tsx:155',message:'Before reset and navigation',data:{},timestamp:Date.now(),sessionId:'debug-session',runId:'run1',hypothesisId:'C'})}).catch(()=>{});
-      // #endregion
       handleEndRoundWithoutSaving()
-      // #region agent log
-      fetch('http://127.0.0.1:7242/ingest/6fb006c7-0a3a-48f9-83b5-0c0f6c305f1d',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({location:'app/strategy/page.tsx:157',message:'Navigating to dashboard',data:{},timestamp:Date.now(),sessionId:'debug-session',runId:'run1',hypothesisId:'C'})}).catch(()=>{});
-      // #endregion
       router.push('/dashboard')
     } catch (error: any) {
-      // #region agent log
-      fetch('http://127.0.0.1:7242/ingest/6fb006c7-0a3a-48f9-83b5-0c0f6c305f1d',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({location:'app/strategy/page.tsx:160',message:'API call failed',data:{errorMessage:error?.message,errorString:String(error),errorType:error?.constructor?.name},timestamp:Date.now(),sessionId:'debug-session',runId:'run1',hypothesisId:'A'})}).catch(()=>{});
-      // #endregion
       toast.error(error.message || 'Failed to save round')
     }
   }

@@ -1,5 +1,3 @@
-version: '3.8'
-
 services:
   postgres:
     image: pgvector/pgvector:pg16
@@ -33,8 +31,6 @@ services:
       - CORS_ORIGINS=http://localhost:3000
     env_file:
       - ./backend/.env
-    volumes:
-      - /home/justin/Documents/workspace:/workspace:rw
     depends_on:
       postgres:
         condition: service_healthy

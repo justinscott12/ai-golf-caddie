@@ -14,7 +14,6 @@ from backend.lib.auth import verify_token, security
 
 router = APIRouter(prefix="/rounds", tags=["rounds"])
 
-
 class HoleData(BaseModel):
     """Hole data for round creation."""
     hole_number: int
@@ -22,13 +21,11 @@ class HoleData(BaseModel):
     feedback_rating: Optional[int] = Field(None, ge=1, le=5)
     feedback_text: Optional[str] = None
 
-
 class CreateRoundRequest(BaseModel):
     """Create round request."""
     course_name: str
     holes: List[HoleData]
     round_feedback_text: Optional[str] = None
-
 
 class RoundResponse(BaseModel):
     """Round response."""
@@ -37,7 +34,6 @@ class RoundResponse(BaseModel):
     round_date: datetime
     status: str
 
-
 @router.post("", response_model=RoundResponse)
 async def create_round(
     request: CreateRoundRequest,
@@ -45,21 +41,8 @@ async def create_round(
     db: AsyncSession = Depends(get_async_session),
 ) -> RoundResponse:
     """Create and save a round with holes."""
-    import json
-    import os
-    # #region agent log
-    log_data = {"location":"api/routes/rounds.py:42","message":"create_round called","data":{"course_name":request.course_name,"holes_count":len(request.holes),"has_round_feedback":bool(request.round_feedback_text)},"timestamp":int(__import__("time").time()*1000),"sessionId":"debug-session","runId":"run1","hypothesisId":"A"}
-    with open("/home/justin/Documents/workspace/.cursor/debug.log", "a") as f:
-        f.write(json.dumps(log_data) + "\n")
-    # #endregion
-    
     token_data = await verify_token(credentials)
     user_id = token_data["user_id"]
-    # #region agent log
-    log_data = {"location":"api/routes/rounds.py:50","message":"User authenticated","data":{"user_id":user_id},"timestamp":int(__import__("time").time()*1000),"sessionId":"debug-session","runId":"run1","hypothesisId":"A"}
-    with open("/home/justin/Documents/workspace/.cursor/debug.log", "a") as f:
-        f.write(json.dumps(log_data) + "\n")
-    # #endregion
     
     # Find or create course
     result = await db.execute(
@@ -102,11 +85,6 @@ async def create_round(
         db.add(round_hole)
     
     await db.commit()
-    # #region agent log
-    log_data = {"location":"api/routes/rounds.py:91","message":"Database commit completed","data":{"round_id":round_obj.id,"holes_created":len(request.holes)},"timestamp":int(__import__("time").time()*1000),"sessionId":"debug-session","runId":"run1","hypothesisId":"C"}
-    with open("/home/justin/Documents/workspace/.cursor/debug.log", "a") as f:
-        f.write(json.dumps(log_data) + "\n")
-    # #endregion
     await db.refresh(round_obj)
     
     response = RoundResponse(
@@ -115,13 +93,7 @@ async def create_round(
         round_date=round_obj.round_date,
         status=round_obj.status,
     )
-    # #region agent log
-    log_data = {"location":"api/routes/rounds.py:100","message":"Returning response","data":{"response_id":response.id,"course_name":response.course_name},"timestamp":int(__import__("time").time()*1000),"sessionId":"debug-session","runId":"run1","hypothesisId":"A"}
-    with open("/home/justin/Documents/workspace/.cursor/debug.log", "a") as f:
-        f.write(json.dumps(log_data) + "\n")
-    # #endregion
     return response
-
 
 @router.get("", response_model=List[RoundResponse])
 async def get_rounds(

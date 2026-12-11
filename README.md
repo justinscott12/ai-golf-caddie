@@ -38,56 +38,45 @@ Golf Caddie is a mobile-first Progressive Web App that provides personalized gol
 ### Prerequisites
 - Python 3.12+
 - Node.js 20+
-- Docker and Docker Compose
-- PostgreSQL 15+ with pgvector extension
+- Docker (for PostgreSQL with the pgvector extension)
 
-### Backend Setup
+### Backend
 
-1. Create virtual environment:
+Run these from the repository root.
+
 ```bash
-cd backend
-python -m venv venv
-source venv/bin/activate  # On Windows: venv\Scripts\activate
-```
+python -m venv .venv
+source .venv/bin/activate          # Windows: .venv\Scripts\activate
+pip install -r backend/requirements.txt
 
-2. Install dependencies:
-```bash
-pip install -r requirements.txt
-```
+cp backend/.env.example backend/.env   # set JWT_SECRET_KEY and OPENAI_API_KEY
+docker compose up -d postgres          # Postgres + pgvector on localhost:5433
 
-3. Set up environment variables:
-```bash
-cp .env.example .env
-# Edit .env with your configuration
-```
-
-4. Start database with Docker:
-```bash
-docker compose up -d postgres
-```
-
-5. Initialize database:
-```bash
-python -m backend.db.session init_db
-```
-
-6. Run backend:
-```bash
+python -m backend.db.init_db
 uvicorn backend.api.main:app --reload
 ```
 
-### Frontend Setup
+The API refuses to issue or check tokens until `JWT_SECRET_KEY` is set.
 
-1. Install dependencies:
+### Frontend
+
 ```bash
 cd frontend
 npm install
-```
-
-2. Run development server:
-```bash
+cp .env.example .env.local
 npm run dev
 ```
+
+### Tests
+
+The API tests run against a real Postgres database; the LLM call is stubbed.
+
+```bash
+pip install -r backend/requirements-dev.txt
+DATABASE_URL=postgresql://golfcaddie_user:golfcaddie_pass@localhost:5433/golfcaddie_test python -m pytest
+```
+
+Use a throwaway database (create it once with `docker compose exec postgres createdb -U golfcaddie_user golfcaddie_test`): the tests drop and recreate every table. CI runs them, plus the frontend typecheck and build, on every push.
 
 ## Project Structure
 
@@ -108,19 +97,17 @@ golfcaddie/
 
 ## API Endpoints
 
-- `POST /auth/register` - User registration
-- `POST /auth/login` - User login
-- `GET /auth/me` - Get current user
-- `GET /profile` - Get user profile
-- `PUT /profile` - Update user profile
-- `GET /courses/search?q={query}` - Search courses
-- `POST /courses` - Create course
-- `POST /rounds` - Create round (triggers pre-round strategy)
-- `GET /rounds/{id}` - Get round
-- `PUT /rounds/{id}/hole/{hole_number}/shot` - Update shot strategy
-- `GET /rounds/{id}/hole/{hole_number}/shot/{shot_type}/strategy` - Get shot strategy
+- `GET /health` - Database and OpenAI reachability
+- `POST /auth/register` - Create an account
+- `POST /auth/login` - Log in
+- `GET /auth/me` - Current user
+- `GET /profile` - Handicap, club distances and confidence
+- `PUT /profile` - Update the profile
+- `POST /strategy` - Plan a hole (tee shot, approach, chip) from par, yardage, hazards, wind and lie
+- `POST /rounds` - Save a round with per-hole feedback, which tunes later plans
+- `GET /rounds` - The current user's rounds
 
 ## License
 
-Copyright © 2024 Sunshine Tech Solutions LLC. All rights reserved.
+Copyright © 2026 Justin Scott. All rights reserved.
 

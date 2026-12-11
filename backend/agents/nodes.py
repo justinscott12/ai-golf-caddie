@@ -206,14 +206,7 @@ Return a strategy for this single hole. DO NOT mention hazards in your reasoning
         return strategy_dict
     except Exception as e:
         logger.error("strategy_generation_failed", error=str(e), exc_info=True)
-        # Fallback: create basic strategy
-        return {
-            "teebox_strategy": {
-                "club": "Unknown",
-                "target": "Unknown",
-                "reasoning": "Strategy generation failed",
-            }
-        }
+        raise
 
 
 async def generate_pre_round_strategy_node(state: StrategyState) -> StrategyState:

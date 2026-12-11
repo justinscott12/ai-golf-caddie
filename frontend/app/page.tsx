@@ -56,31 +56,16 @@ export default function Home() {
           onSubmit={async (e) => {
             e.preventDefault()
             setLoading(true)
-            
-            // #region agent log
-            fetch('http://127.0.0.1:7242/ingest/6fb006c7-0a3a-48f9-83b5-0c0f6c305f1d',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({location:'page.tsx:47',message:'Form submit started',data:{isLogin,email:email.substring(0,5)+'...',hasPassword:!!password},timestamp:Date.now(),sessionId:'debug-session',runId:'run1',hypothesisId:'A'})}).catch(()=>{});
-            // #endregion
-            
+
             try {
-              // #region agent log
-              fetch('http://127.0.0.1:7242/ingest/6fb006c7-0a3a-48f9-83b5-0c0f6c305f1d',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({location:'page.tsx:52',message:'Calling API',data:{endpoint:isLogin?'/auth/login':'/auth/register',apiUrl:process.env.NEXT_PUBLIC_API_URL||'http://localhost:8000'},timestamp:Date.now(),sessionId:'debug-session',runId:'run1',hypothesisId:'B'})}).catch(()=>{});
-              // #endregion
               
               const result = isLogin 
                 ? await api.auth.login(email, password)
                 : await api.auth.register(email, password)
-              
-              // #region agent log
-              fetch('http://127.0.0.1:7242/ingest/6fb006c7-0a3a-48f9-83b5-0c0f6c305f1d',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({location:'page.tsx:60',message:'API call succeeded',data:{hasToken:!!result.access_token,tokenType:result.token_type},timestamp:Date.now(),sessionId:'debug-session',runId:'run1',hypothesisId:'D'})}).catch(()=>{});
-              // #endregion
-              
+
               if (result.access_token) {
                 localStorage.setItem('token', result.access_token)
-                
-                // #region agent log
-                fetch('http://127.0.0.1:7242/ingest/6fb006c7-0a3a-48f9-83b5-0c0f6c305f1d',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({location:'page.tsx:66',message:'Token stored in localStorage',data:{tokenLength:result.access_token.length},timestamp:Date.now(),sessionId:'debug-session',runId:'run1',hypothesisId:'D'})}).catch(()=>{});
-                // #endregion
-                
+
                 toast.success(isLogin ? 'Logged in successfully!' : 'Account created!')
                 
                 // For new registrations, check if profile needs setup
@@ -103,9 +88,6 @@ export default function Home() {
                 router.push('/dashboard')
               }
             } catch (error: any) {
-              // #region agent log
-              fetch('http://127.0.0.1:7242/ingest/6fb006c7-0a3a-48f9-83b5-0c0f6c305f1d',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({location:'page.tsx:72',message:'API call failed',data:{error:error.message,errorType:error.constructor.name},timestamp:Date.now(),sessionId:'debug-session',runId:'run1',hypothesisId:'B'})}).catch(()=>{});
-              // #endregion
               
               toast.error(error.message || 'Authentication failed')
             } finally {

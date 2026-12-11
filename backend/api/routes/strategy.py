@@ -89,9 +89,10 @@ async def get_strategy(
             feedback_summary=feedback_summary,
         )
         return HoleStrategyResponse(**strategy)
-    except Exception as e:
+    except Exception:
+        # Details are logged in generate_hole_strategy_simple; don't leak provider errors to clients.
         raise HTTPException(
-            status_code=status.HTTP_500_INTERNAL_SERVER_ERROR,
-            detail=f"Failed to generate strategy: {str(e)}",
+            status_code=status.HTTP_502_BAD_GATEWAY,
+            detail="Could not generate a strategy right now. Please try again.",
         )
 

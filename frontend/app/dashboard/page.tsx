@@ -20,17 +20,11 @@ export default function Dashboard() {
   const [loadingRounds, setLoadingRounds] = useState(true)
 
   useEffect(() => {
-    // #region agent log
-    fetch('http://127.0.0.1:7242/ingest/6fb006c7-0a3a-48f9-83b5-0c0f6c305f1d',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({location:'app/dashboard/page.tsx:17',message:'Dashboard mounted/rendered',data:{},timestamp:Date.now(),sessionId:'debug-session',runId:'run1',hypothesisId:'B'})}).catch(()=>{});
-    // #endregion
     
     // Check if profile needs setup
     api.profile.get()
       .then((profile: any) => {
         const hasSetup = profile.handicap && profile.club_ranges && Object.keys(profile.club_ranges).length > 0
-        // #region agent log
-        fetch('http://127.0.0.1:7242/ingest/6fb006c7-0a3a-48f9-83b5-0c0f6c305f1d',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({location:'app/dashboard/page.tsx:22',message:'Profile loaded',data:{hasSetup},timestamp:Date.now(),sessionId:'debug-session',runId:'run1',hypothesisId:'B'})}).catch(()=>{});
-        // #endregion
         if (!hasSetup) {
           router.push('/profile/setup')
           return
@@ -39,16 +33,10 @@ export default function Dashboard() {
         // Fetch rounds after profile is confirmed
         api.rounds.list()
           .then((roundsData: Round[]) => {
-            // #region agent log
-            fetch('http://127.0.0.1:7242/ingest/6fb006c7-0a3a-48f9-83b5-0c0f6c305f1d',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({location:'app/dashboard/page.tsx:31',message:'Rounds fetched',data:{roundsCount:roundsData.length},timestamp:Date.now(),sessionId:'debug-session',runId:'run1',hypothesisId:'B'})}).catch(()=>{});
-            // #endregion
             setRounds(roundsData)
             setLoadingRounds(false)
           })
           .catch((error: any) => {
-            // #region agent log
-            fetch('http://127.0.0.1:7242/ingest/6fb006c7-0a3a-48f9-83b5-0c0f6c305f1d',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({location:'app/dashboard/page.tsx:37',message:'Failed to fetch rounds',data:{errorMessage:error?.message},timestamp:Date.now(),sessionId:'debug-session',runId:'run1',hypothesisId:'B'})}).catch(()=>{});
-            // #endregion
             console.error('Failed to fetch rounds:', error)
             setLoadingRounds(false)
           })

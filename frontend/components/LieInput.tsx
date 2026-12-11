@@ -1,7 +1,7 @@
 'use client'
 
 import { motion } from 'framer-motion'
-import { Grass, Mountain, Waves } from 'lucide-react'
+import { Sprout, Mountain, Waves } from 'lucide-react'
 
 interface LieInputProps {
   lie: {
@@ -12,7 +12,7 @@ interface LieInputProps {
 }
 
 const lieTypes = [
-  { id: 'fairway', label: 'Fairway', icon: Grass, color: 'bg-green-500/20 border-green-500/30' },
+  { id: 'fairway', label: 'Fairway', icon: Sprout, color: 'bg-green-500/20 border-green-500/30' },
   { id: 'rough', label: 'Rough', icon: Mountain, color: 'bg-yellow-500/20 border-yellow-500/30' },
   { id: 'sand', label: 'Sand', icon: Waves, color: 'bg-amber-500/20 border-amber-500/30' },
 ]
